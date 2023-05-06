@@ -1,3 +1,6 @@
+
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author Saadettin
@@ -8,6 +11,8 @@ public class JLogin extends javax.swing.JFrame {
     
     public JLogin() {
         initComponents();
+        trans.back();
+        
     }
 
     /**
@@ -22,7 +27,7 @@ public class JLogin extends javax.swing.JFrame {
         jTextField1 = new javax.swing.JTextField();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        user = new javax.swing.JTextField();
+        tc = new javax.swing.JTextField();
         password = new javax.swing.JPasswordField();
         entry = new javax.swing.JButton();
         registration = new javax.swing.JButton();
@@ -32,7 +37,7 @@ public class JLogin extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("Kullanıcı Girişi:");
+        jLabel1.setText("T.C No");
 
         jLabel2.setText("Kullanıcı Şifresi:");
 
@@ -74,7 +79,7 @@ public class JLogin extends javax.swing.JFrame {
                                     .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, 103, Short.MAX_VALUE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(user)
+                                    .addComponent(tc)
                                     .addComponent(password, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))))))
                 .addContainerGap(59, Short.MAX_VALUE))
         );
@@ -84,7 +89,7 @@ public class JLogin extends javax.swing.JFrame {
                 .addGap(56, 56, 56)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(user, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(tc, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(29, 29, 29)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
@@ -103,11 +108,23 @@ public class JLogin extends javax.swing.JFrame {
 
     private void entryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_entryActionPerformed
         message.setText("");
-        String name = user.getText();
-        String tmp = new String(password.getPassword());
-        int id = Integer.parseInt(tmp);
-        if( trans.girisYap(id, name) ) {
+        
+        String tcc = tc.getText();
+        String pass = new String(password.getPassword());
+        if(isEmptyTextLogin()){
+            message.setText("Bilgilerinizi eksik girdiniz");
+        }
+        else if( trans.girisYap(pass, tcc) ) {
             message.setText("Giriş başarılı");
+            String name = trans.CustomerName(tcc);
+            System.out.println(name);
+            trans.isaretle(name, tcc);
+            trans.isaretle( tcc);
+            setVisible(false);
+            JCustomerPanel jCustomer = new JCustomerPanel();
+            jCustomer.setVisible(true);
+            
+            
         }
         else{
             message.setText("Giriş başarısız");
@@ -117,6 +134,12 @@ public class JLogin extends javax.swing.JFrame {
         
     }//GEN-LAST:event_entryActionPerformed
 
+    public boolean isEmptyTextLogin(){
+       String pass = new String(this.password.getPassword());
+       if(tc.getText().length() != 0 && pass.length() != 0)
+            return false;
+       return true;
+   }
     private void registrationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registrationActionPerformed
         JRegistration reg = new JRegistration(this, true);
         setVisible(false);
@@ -168,6 +191,6 @@ public class JLogin extends javax.swing.JFrame {
     private javax.swing.JLabel message;
     private javax.swing.JPasswordField password;
     private javax.swing.JButton registration;
-    private javax.swing.JTextField user;
+    private javax.swing.JTextField tc;
     // End of variables declaration//GEN-END:variables
 }
