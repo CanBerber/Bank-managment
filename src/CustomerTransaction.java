@@ -35,25 +35,28 @@ public class CustomerTransaction {
     
     public boolean girisYap(String password, String tc){
         try {
-            
             String sorgu = "Select * from customer where password = ? and tc = ?";
             preparedStatement = con.prepareStatement(sorgu);
             preparedStatement.setString(1, password);
             preparedStatement.setString(2, tc);
             
             ResultSet rs = preparedStatement.executeQuery();
-            
-            return rs.next();
-            
+            if(rs.next()){
+                int id = rs.getInt("id");
+                if(id == 0){
+                    return false;
+                }
+                return true;
+            }
         } catch (SQLException ex) {
-            
             return false;
         }
+        return false;
     }
     
-    public void addCustomer(String name, String tc, String phone, String gender, Date date, String adres){
+    public void addCustomer(String name, String tc, String phone, String gender, Date date, String adres, String password){
         try {
-            String sorgu = "Insert Into customer (name,tc,phone,gender,id,date, adres) VALUES(?,?,?,?,?,?,?)";
+            String sorgu = "Insert Into customer (name,tc,phone,gender,id,date, adres,password) VALUES(?,?,?,?,?,?,?,?)";
             java.sql.Date sqlDate = new java.sql.Date(date.getTime());
             preparedStatement = con.prepareStatement(sorgu);
             preparedStatement.setString(1, name);
@@ -63,6 +66,7 @@ public class CustomerTransaction {
             preparedStatement.setInt(5, 0);
             preparedStatement.setDate(6, sqlDate);
             preparedStatement.setString(7, adres);
+            preparedStatement.setString(8, password);
             preparedStatement.executeUpdate();
         } catch (SQLException ex) {
             Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
@@ -145,6 +149,8 @@ public class CustomerTransaction {
                 String type = rs.getString("type");
                 int amount = rs.getInt("amount");
                 String iban = rs.getString("iban");
+                if(iban.contains("#"))
+                    iban = iban.replace("#", "");
                 account.add(new Account(type, amount, iban));
                 
             }
@@ -156,7 +162,61 @@ public class CustomerTransaction {
         }
     }
     
-    public void addAccount(String tc, String type, int amount, String iban){
+    
+    
+    public ArrayList<Account> hesapGetir(){
+        String sorgu = "Select * from account ";
+        ArrayList<Account> account = new ArrayList<Account>();
+        try {
+            statement = con.createStatement();
+            ResultSet rs = statement.executeQuery(sorgu);
+            
+            while(rs.next()){
+                String type = rs.getString("type");
+                int amount = rs.getInt("amount");
+                String iban = rs.getString("iban");
+                String tc = rs.getString("tc");
+                if(iban.contains("#"))
+                    iban = iban.replace("#", "");
+                account.add(new Account(type, amount, iban, tc));
+                
+            }
+            return account;
+            
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
+    public ArrayList<Customer> customerGetir(){
+        String sorgu = "Select * from customer ";
+        ArrayList<Customer> customer = new ArrayList<Customer>();
+        try {
+            statement = con.createStatement();
+            ResultSet rs = statement.executeQuery(sorgu);
+            
+            while(rs.next()){
+                String tc = rs.getString("tc");
+                int id = rs.getInt("id");
+                String adres = rs.getString("adres");
+                String name = rs.getString("name");
+                String password = rs.getString("password");
+                String phone = rs.getString("phone");
+                String gender = rs.getString("gender");
+                Date date = rs.getDate("date");
+                customer.add(new Customer(name, tc, phone, gender, adres, password, id, date));
+                
+            }
+            return customer;
+            
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
+    public void addAccount(String tc, String type, double amount, String iban){
         try {
             statement = con.createStatement();
             
@@ -223,7 +283,7 @@ public class CustomerTransaction {
             preparedStatement.setString(1, tc);
             rs = preparedStatement.executeQuery();
             if(rs.next())
-                return rs.getString("name");
+                return rs.getString("name").replace("#", "");
         } catch (SQLException ex) {
             Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
             return "";
@@ -231,7 +291,7 @@ public class CustomerTransaction {
         return "";
     }
     
-    public boolean kayitHesapVarMi(String tc){
+    public boolean kayitHesapVarMi(String tc, String iban){
         try {
             String sorgu = "Select * from iban where tc = ?";
             preparedStatement = con.prepareStatement(sorgu);
@@ -239,17 +299,41 @@ public class CustomerTransaction {
             
             ResultSet rs = preparedStatement.executeQuery();
             
-            return rs.next();
-            
+            while(rs.next()){
+                String iban2 = rs.getString("iban2");
+                if(iban.equals(iban2)){
+                    return true;
+                }
+            }
+            return false;
         } catch (SQLException ex) {
             Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
             return false;
         }
     }
     
+    public double kayitHesapAmount(String iban){
+        try {
+            String sorgu = "Select * from account where iban = ?";
+            preparedStatement = con.prepareStatement(sorgu);
+            preparedStatement.setString(1, iban);
+            
+            ResultSet rs = preparedStatement.executeQuery();
+            
+            if(rs.next()){
+              return rs.getDouble("amount");
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+            return 0;
+        }
+        return 0;
+    }
+    
     public void kayitHesapEkle(String tc, String iban, String name){
         try {
             statement = con.createStatement();
+            name = name.replace("#", "");
             String sorgu = "Insert into iban (tc, iban2, name) VALUES(" + "'" + tc + "'" + "," + "'" + iban + "'" + "," + "'" + name+"')";
             statement.executeUpdate(sorgu);
             
@@ -279,8 +363,126 @@ public class CustomerTransaction {
         }
     }
     
-   
+    public String getPassword(String tc){
+        try {
+            String sorgu = "Select * From customer where tc like ?";
+            preparedStatement = con.prepareStatement(sorgu);
+            preparedStatement.setString(1, tc);
+            ResultSet rs = preparedStatement.executeQuery();
+            
+            if(rs.next()){
+                String pass = rs.getString("password");
+                return pass;
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return null;
+    }
     
+   public void changedPassword(String tc, String neww){
+       try {
+            statement = con.createStatement();
+            String sorgu = "Update customer Set password = '"+ neww +"' where tc like '"+ tc + "'";
+            statement.executeUpdate(sorgu);
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+   }
+   
+   public void deleteKayitliHEsap(String iban){
+       try {
+            statement = con.createStatement();
+            String sorgu = "Delete from iban where iban2 like " + "'"+iban+"'";
+            int deger = statement.executeUpdate(sorgu);
+            System.out.println(deger + " kadar veri silindi");
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+   }
+   
+   public String getAccountType(String iban){
+       try {
+            String sorgu = "Select * from account where iban = ?";
+            preparedStatement = con.prepareStatement(sorgu);
+            preparedStatement.setString(1, iban);
+            ResultSet rs = preparedStatement.executeQuery();
+            
+            if(rs.next())
+                return rs.getString("type");
+            
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+       return null;
+   }
+   
+   public void AccountGuncelle(String tc, String type, double amount, String iban){
+        try {
+            String sorgu = "Update account set type = ? , amount = ? , iban = ? where tc = '" + tc + "'";
+            preparedStatement = con.prepareStatement(sorgu);
+            preparedStatement.setString(1, type);
+            preparedStatement.setDouble(2, amount);
+            preparedStatement.setString(3, iban);
+            //preparedStatement.setString(4, tc);
+            preparedStatement.executeUpdate();
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+   
+   public void customerConfirm(String tc){
+        try {
+            String sorgu = "Update customer set id = ? where tc = ?";
+            preparedStatement = con.prepareStatement(sorgu);
+            preparedStatement.setInt(1, 1);
+            preparedStatement.setString(2, tc);
+            
+            preparedStatement.executeUpdate();
+            
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+   
+   public void deleteCustomer(String tc){
+       try {
+            statement = con.createStatement();
+            String sorgu = "Delete from customer where tc like " + "'"+tc+"'";
+            statement.executeUpdate(sorgu);
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+   }
+   
+   public void deleteKayitliHesapFull(String tc){
+       try {
+            statement = con.createStatement();
+            String sorgu = "Delete from account where tc like " + "'"+tc+"'";
+            int deger = statement.executeUpdate(sorgu);
+            System.out.println(deger + " kadar veri silindi");
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+   }
+    
+   public void CustomerGuncelle(String tc, String name, String phone, String gender, String adres, int id, Date date){
+        try {
+            String sorgu = "Update customer set name = ? , phone = ? , gender = ?, adres = ?, id = ?, date = ? where tc = '" + tc + "'";
+            preparedStatement = con.prepareStatement(sorgu);
+            java.sql.Date sqlDate = new java.sql.Date(date.getTime());
+            preparedStatement.setString(1, name);
+            preparedStatement.setString(2, phone);
+            preparedStatement.setString(3, gender);
+            preparedStatement.setString(4, adres);
+            preparedStatement.setInt(5, id);
+            preparedStatement.setDate(6, sqlDate);
+            preparedStatement.executeUpdate();
+        } catch (SQLException ex) {
+            Logger.getLogger(CustomerTransaction.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
        
 }
 

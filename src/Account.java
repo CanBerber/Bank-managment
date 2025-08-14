@@ -9,12 +9,21 @@ public class Account{
            private double amount;
            private String iban;
            private String name;
+           private String TC;
 
         public Account(String type, int amount, String iban) {
             this.type = type;
             this.amount = amount;
             this.iban = iban;
         }
+
+    public Account(String type, double amount, String iban, String TC) {
+        this.type = type;
+        this.amount = amount;
+        this.iban = iban;
+        this.TC = TC;
+    }
+        
 
     public Account(String iban, String name) {
         this.iban = iban;
@@ -41,6 +50,10 @@ public class Account{
 
     public String getName() {
         return name;
+    }
+
+    public String getTC() {
+        return TC;
     }
         
     

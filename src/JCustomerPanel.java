@@ -28,6 +28,7 @@ public class JCustomerPanel extends javax.swing.JFrame {
         hesaplariGoruntuleTransferKayit();
         transferOnay = 0;
         paraTransName.setText("");
+        transferConfirm.setText("");
     }
     
     public void hesaplariGoruntule(){
@@ -60,11 +61,18 @@ public class JCustomerPanel extends javax.swing.JFrame {
         if(account != null){
             for(Account aa : kayitli){
                 String name = aa.getName();
+                String iban = aa.getIban();
+                String type = trans.getAccountType(iban);
+                if(type == null)
+                    return;
                     if(name.contains("#")){
                         name = name.replace("#", "");
                     }
-                    Object[] adder = {aa.getIban(), name};
-                    transferKayitModel.addRow(adder);
+                    if( !(type.contains("Yat")) ){
+                        Object[] adder = {iban, name};
+                        transferKayitModel.addRow(adder);
+                    }
+                    
                     
                     
             }
@@ -124,6 +132,9 @@ public class JCustomerPanel extends javax.swing.JFrame {
         hesapEkleText = new javax.swing.JLabel();
         jButton2 = new javax.swing.JButton();
         deleteText = new javax.swing.JLabel();
+        jButton6 = new javax.swing.JButton();
+        kayitliHesaplarimaEkle = new javax.swing.JButton();
+        kayıtHesaplarımEkleText = new javax.swing.JLabel();
         hosgeldiniz = new javax.swing.JLabel();
         nameText = new javax.swing.JLabel();
 
@@ -220,6 +231,19 @@ public class JCustomerPanel extends javax.swing.JFrame {
 
         jLabel7.setText("Tutar");
 
+        paraTransIBAN.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                paraTransIBANMouseEntered(evt);
+            }
+        });
+        paraTransIBAN.addInputMethodListener(new java.awt.event.InputMethodListener() {
+            public void caretPositionChanged(java.awt.event.InputMethodEvent evt) {
+            }
+            public void inputMethodTextChanged(java.awt.event.InputMethodEvent evt) {
+                paraTransIBANİnputMethodTextChanged(evt);
+            }
+        });
+
         paraTransName.setText(".");
 
         jButton3.setText("Doğrula");
@@ -301,10 +325,9 @@ public class JCustomerPanel extends javax.swing.JFrame {
                         .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel11Layout.createSequentialGroup()
                                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 73, Short.MAX_VALUE)
-                                        .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addGroup(jPanel11Layout.createSequentialGroup()
                                         .addGap(2, 2, 2)
                                         .addComponent(jButton3))
@@ -449,6 +472,23 @@ public class JCustomerPanel extends javax.swing.JFrame {
         deleteText.setForeground(new java.awt.Color(255, 0, 0));
         deleteText.setText("Silmek için hesap seçin...");
 
+        jButton6.setText("Şifre Değiştir");
+        jButton6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton6ActionPerformed(evt);
+            }
+        });
+
+        kayitliHesaplarimaEkle.setText("Kayıtlı Hesaplarıma Ekle");
+        kayitliHesaplarimaEkle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                kayitliHesaplarimaEkleActionPerformed(evt);
+            }
+        });
+
+        kayıtHesaplarımEkleText.setForeground(new java.awt.Color(255, 0, 51));
+        kayıtHesaplarımEkleText.setText(".");
+
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
         jPanel10Layout.setHorizontalGroup(
@@ -488,7 +528,11 @@ public class JCustomerPanel extends javax.swing.JFrame {
                             .addGroup(jPanel10Layout.createSequentialGroup()
                                 .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(typeCombobox, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(typeCombobox, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(kayıtHesaplarımEkleText, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(kayitliHesaplarimaEkle, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jButton6, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                         .addGap(0, 0, Short.MAX_VALUE))))
         );
         jPanel10Layout.setVerticalGroup(
@@ -519,7 +563,13 @@ public class JCustomerPanel extends javax.swing.JFrame {
                         .addComponent(jButton2)
                         .addGap(18, 18, 18)
                         .addComponent(deleteText)))
-                .addContainerGap(178, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(jButton6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(kayıtHesaplarımEkleText)
+                .addGap(9, 9, 9)
+                .addComponent(kayitliHesaplarimaEkle)
+                .addContainerGap(77, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Hesaplarım", jPanel10);
@@ -562,15 +612,29 @@ public class JCustomerPanel extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         int selectRow = account_table.getSelectedRow();
-        if(selectRow == -1){
-            deleteText.setText("Seçili bir hesap silinebilir. Lütfen hesap seçin...");
+        if(selectRow < 0){
+            if(model.getRowCount() == 0){
+                deleteText.setText("Mevcut hesabınız şuanda yoktur...");
+            }
+            else
+                deleteText.setText("Seçili bir hesap silinebilir. Lütfen hesap seçin...");
+            return;
         }
+        String amount = account_table.getValueAt(selectRow, 2).toString();
+        if(amount.length() == 0){
+            return;
+        }
+        double Intamount = Double.parseDouble(amount);
         
+        if( Intamount != 0 ){
+            deleteText.setText("Silmek istediğiniz hesapta para var. Önce içindeki paraları başka hesaba aktarın");
+        }
         else{
             String iban = account_table.getValueAt(selectRow, 0).toString();
             trans.HesapSil(iban);
             account.remove(indexAccount(iban));
             deleteText.setText("Hesabınız başarıyla silindi.");
+            trans.deleteKayitliHEsap(iban);
             hesaplariGoruntule();
             hesaplariGoruntuleTransferKayit();
             hesaplariGoruntuleTransfer();
@@ -594,6 +658,10 @@ public class JCustomerPanel extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void account_tableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_account_tableMouseClicked
+        transferHesaplar.setText("Aşağıdan hangi hesabınızdan para göndermek istiyorsanız seçiniz.");
+        hesapEkleText.setText("Hesap eklemek istiyorsanız seçiniz lütfen...");
+        deleteText.setText("Silmek için hesap seçin...");
+        kayıtHesaplarımEkleText.setText("");
         int selectRow = account_table.getSelectedRow();
         ibanText.setText(account_table.getValueAt(selectRow, 0).toString());
         typeText.setText(account_table.getValueAt(selectRow, 1).toString());
@@ -602,6 +670,7 @@ public class JCustomerPanel extends javax.swing.JFrame {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         paraTransName.setText("");
+        kayıtHesaplarımEkleText.setText("");
         String iban = paraTransIBAN.getText();
         if(transferEmpty()){
            transferConfirm.setText("Bilgilerinizi eksik girdiniz.");
@@ -620,6 +689,11 @@ public class JCustomerPanel extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        if(transferOnay == 0){
+            transferConfirm.setText("Doğrulamayı yapmadan transfer yapamazsınız.");
+            return;
+        }
+            
         String iban = paraTransIBAN.getText();//Parası artacak
         String amount = paraTransAmount.getText();
         int selectRow = transferTable.getSelectedRow();
@@ -636,38 +710,38 @@ public class JCustomerPanel extends javax.swing.JFrame {
             amountInt = Double.parseDouble(amount);
             onay = true;
         }
+        if(amountInt < 0){
+            transferConfirm.setText("Tutar kısmına eksi değer giremezsiniz.");
+            return;
+        }
         int index2 = indexAccount(iban2);
-        int index = indexAccount(iban); 
-        Account tmp = account.get(index);
+        double para2 = trans.kayitHesapAmount(iban);
         Account tmp2 = account.get(index2);
         if(!onay){
             transferConfirm.setText("Tutar kısmına değer giriniz.");
         }
-        else if(transferOnay == 1 && tmp.getAmount() >= amountInt){
-                double ekle = tmp.getAmount() + amountInt;
+        else if(transferOnay == 1 && tmp2.getAmount() >= amountInt){
+                double ekle = para2 + amountInt;
                 double kalan =  tmp2.getAmount() - amountInt;
-                if(tmp == tmp2){
+                if(iban.equals(iban2)){
                     transferConfirm.setText("Aynı olan hesaba para atamazsın.");
             }
                 else{
                 trans.transferAmount(iban, ekle);
                 trans.transferAmount(iban2, kalan);
-                tmp.setAmount(ekle);
                 tmp2.setAmount(kalan);
+                account = trans.hesapGetir(tc);
                 hesaplariGoruntule();
                 hesaplariGoruntuleTransfer();
-                transferOnay = 0;
+                paraTransAmount.setText("");
                 transferConfirm.setText("Transfer başarıyla gerçekleşti.");
             }
                 
         }
             else if(transferOnay == 1){
                 transferConfirm.setText("Yeterli bakiyeniz yok.");
-                transferOnay = 0;
             }
-            else{
-                transferConfirm.setText("Doğrulamayı yapmadan transfer yapamazsınız.");
-            }
+        transferOnay = 0;
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton3AncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_jButton3AncestorAdded
@@ -681,7 +755,7 @@ public class JCustomerPanel extends javax.swing.JFrame {
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
         String iban = paraTransIBAN.getText();
         if(trans.dogrulaHesap(iban)){
-            if(trans.kayitHesapVarMi(tc)){
+            if(trans.kayitHesapVarMi(tc, iban)){
                 transferConfirm.setText("Zaten bu hesap kayıtlı.");
             }
             else{
@@ -700,7 +774,40 @@ public class JCustomerPanel extends javax.swing.JFrame {
         int selectRow = transferKayitliTable.getSelectedRow();
         paraTransIBAN.setText(transferKayitliTable.getValueAt(selectRow, 0).toString());
         paraTransName.setText(transferKayitliTable.getValueAt(selectRow, 1).toString());
+        transferOnay = 1;
+        transferConfirm.setText("Geçerli IBAN mevcut");
     }//GEN-LAST:event_transferKayitliTableMouseClicked
+
+    private void paraTransIBANMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_paraTransIBANMouseEntered
+        // TODO add your handling code here:
+    }//GEN-LAST:event_paraTransIBANMouseEntered
+
+    private void paraTransIBANİnputMethodTextChanged(java.awt.event.InputMethodEvent evt) {//GEN-FIRST:event_paraTransIBANİnputMethodTextChanged
+       transferOnay = 0;
+    }//GEN-LAST:event_paraTransIBANİnputMethodTextChanged
+
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+        JChangePassword jchanged = new JChangePassword();
+        jchanged.setVisible(true);
+    }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void kayitliHesaplarimaEkleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_kayitliHesaplarimaEkleActionPerformed
+        int selectedRow = account_table.getSelectedRow();
+        if(selectedRow == -1){
+            kayıtHesaplarımEkleText.setText("Tablodan hesap seçiniz...");
+             return;
+        }
+        String iban = account_table.getValueAt(selectedRow, 0).toString();
+        if(trans.kayitHesapVarMi(tc, iban)){
+            kayıtHesaplarımEkleText.setText("Bu hesap zaten kayıtlı...");
+            return;
+        }
+        
+        trans.kayitHesapEkle(tc, iban, name);
+        hesaplariGoruntuleTransferKayit();
+        hesaplariGoruntuleTransfer();
+        kayıtHesaplarımEkleText.setText("Başarıyla kaydedildi");
+    }//GEN-LAST:event_kayitliHesaplarimaEkleActionPerformed
 
     public boolean transferEmpty(){
         if(paraTransIBAN.getText().length() == 0 && paraTransAmount.getText().length() == 0)
@@ -770,6 +877,7 @@ public class JCustomerPanel extends javax.swing.JFrame {
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
     private javax.swing.JButton jButton5;
+    private javax.swing.JButton jButton6;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -795,6 +903,8 @@ public class JCustomerPanel extends javax.swing.JFrame {
     private javax.swing.JSpinner jSpinner1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JTable jTable1;
+    private javax.swing.JButton kayitliHesaplarimaEkle;
+    private javax.swing.JLabel kayıtHesaplarımEkleText;
     private java.awt.Label label1;
     private javax.swing.JLabel nameText;
     private javax.swing.JTextField paraTransAmount;
